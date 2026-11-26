@@ -1,0 +1,36 @@
+name: Cita watcher
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # هر ۱۰ دقیقه (ممکنه چند دقیقه دیر اجرا بشه)
+  workflow_dispatch:          # اجرای دستی از تب Actions
+
+concurrency:
+  group: cita
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - run: python -m playwright install chromium
+
+      - name: Run watcher
+        env:
+          NIE: ${{ secrets.NIE }}
+          NOMBRE: ${{ secrets.NOMBRE }}
+          PAIS: ${{ secrets.PAIS }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          HEADLESS: "1"
+        run: python cita_watcher.py
